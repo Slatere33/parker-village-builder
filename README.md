@@ -16,7 +16,7 @@ After playing, please tell Parker:
 4. What would you add or change?
 5. Would you play again?
 
-Please be kind and specific. Helpful feedback gives Parker ideas for the next version.
+Please be kind and specific. Helpful feedback gives Parker ideas for the next version. Feedback is collected and brought back into the private development project — please don't open pull requests here; this repo is playtesting only.
 
 ## Controls
 
@@ -32,4 +32,4 @@ The game saves progress in the browser on the device where you play. Your save i
 
 ## About
 
-This is a learning project by Parker. The public copy is published from the private family development repository after changes are approved. The public repository contains only the playable game and tester information.
+This is a learning project by Parker. Development happens in a private family repository; approved playable updates are published here automatically. This public repository contains only the playable game (`index.html`) and tester information — no private source or family information.
