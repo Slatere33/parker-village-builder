@@ -479,6 +479,76 @@ function drawBuilding(b){
   rect(x-5,y-37,45,37,"#34434c");rect(x-9,y-43,53,9,"#758b91");rect(x-3,y-50,41,8,"#465a65");rect(x+4,y-57,28,8,"#9cb4b5");rect(x+10,y-76,17,23,"#6e9db5");rect(x+14,y-84,9,10,"#d5f4ff");rect(x+13,y-70,11,7,"#b4e7f4");rect(x+1,y-29,34,5,"#a6bac0");rect(x+4,y-20,28,4,"#4f6b78");
   for(let i=0;i<3;i++){const a=now/800+i*2.1,px=x+17+Math.cos(a)*28,py=y-48+Math.sin(a)*17;rect(px,py,3,3,"#bdeeff");}
  }
+
+ // Small finishing details make each workplace readable at a glance.
+ // Warm window halos add a little life after sunset.
+ const windowSets={
+  playerHouse:[[x+6,y-49],[x+28,y-49]],
+  house:[[x+7,y-48],[x+27,y-48]],
+  camp:[[x+26,y-32]],
+  tower:[[x+15,y-65]]
+ };
+ const windows=windowSets[b.type]||[];
+ if(windows.length&&night>.12){
+  for(const [wx,wy] of windows){
+   const glow=ctx.createRadialGradient(wx+5,wy+5,1,wx+5,wy+5,23);
+   glow.addColorStop(0,"rgba(255,211,119,"+(.24+night*.2)+")");
+   glow.addColorStop(1,"rgba(255,190,95,0)");
+   ctx.fillStyle=glow;ctx.fillRect(wx-18,wy-18,46,46);
+   rect(wx+1,wy+1,7,7,"#ffe6a0");
+   rect(wx+2,wy+2,2,5,"#fff4cf");
+  }
+ }
+ // Layered roof highlights and timber seams give wooden buildings more depth.
+ if(b.type==="house"||b.type==="playerHouse"||b.type==="camp"){
+  const roofY=b.type==="camp"?y-52:b.type==="house"?y-70:y-76;
+  const roofX=b.type==="camp"?x-8:b.type==="house"?x-8:x-11;
+  const roofW=b.type==="camp"?49:b.type==="house"?48:55;
+  rect(roofX+3,roofY+2,roofW-6,2,"#a97850");
+  for(let i=0;i<Math.floor(roofW/9);i++){
+   rect(roofX+5+i*9,roofY+4,2,4,i%2?"#80503a":"#9a6043");
+  }
+  rect(roofX+4,roofY+8,roofW-8,1,"#d5a36a");
+ }
+ // Distinct little signs help identify each building.
+ const signInfo={
+  playerHouse:{label:"HOME",color:"#d7b879",icon:"#f0d89a"},
+  house:{label:"HOME",color:"#d7b879",icon:"#f0d89a"},
+  farm:{label:"FARM",color:"#8ebd69",icon:"#e6d77c"},
+  camp:{label:"WOOD",color:"#c18b58",icon:"#e0b77c"},
+  tower:{label:"GUARD",color:"#a7b2aa",icon:"#d9e0cf"},
+  moonforge:{label:"MOON",color:"#739db3",icon:"#c9efff"}
+ };
+ const sign=signInfo[b.type];
+ if(sign){
+  const sx=x+39,sy=b.type==="tower"?y-31:b.type==="moonforge"?y-35:y-29;
+  rect(sx+2,sy+12,3,16,"#62452f");
+  rect(sx-2,sy,31,15,"#49382b");
+  rect(sx,sy+1,27,11,sign.color);
+  rect(sx+1,sy+1,25,2,"#ffffff35");
+  rect(sx+3,sy+4,3,3,sign.icon);
+  ctx.save();ctx.font="bold 6px ui-monospace,monospace";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#302b22";ctx.fillText(sign.label,sx+8,sy+7);ctx.restore();
+ }
+ // Small flowers and stones soften the join between buildings and grass.
+ if(b.type!=="farm"&&b.type!=="moonforge"){
+  for(let i=0;i<3;i++){
+   const fx=x+(i===0?-13:i===1?43:48),fy=y-2;
+   if((Math.floor(b.x)+i)%2===0){
+    rect(fx,fy,5,2,"#477c43");
+    rect(fx+1,fy-4,2,4,"#4f994e");
+    rect(fx-1,fy-5,3,3,i===1?"#e9c77b":"#e8a5a0");
+    rect(fx+2,fy-6,3,3,"#f4dda0");
+   }else{rect(fx,fy,5,2,"#7e8c76");rect(fx+1,fy-2,3,2,"#a6ad91");}
+  }
+ }
+ if(b.type==="farm"){
+  // Furrows and tiny crop markers make the farm read as a worked plot.
+  for(let i=0;i<4;i++){
+   rect(x-1+i*10,y-4,7,1,"#e1c27d");
+   rect(x+2+i*10,y-12,2,2,"#f5e19a");
+  }
+ }
+
  if(rainAmount()>.2){const roofs=[{x:x+18,y:y-86},{x:x+15,y:y-70},{x:x+18,y:y-52},{x:x+18,y:y-42},{x:x+17,y:y-78}];const drip=performance.now()/260+b.x*2;for(let i=0;i<roofs.length;i++){const r=roofs[i],phase=(drip+i*1.37)%2.8;if(phase<1.15){const dy=phase*13;rect(r.x,r.y+dy,2,4,"#a9d8e7");rect(r.x+1,r.y+dy+3,1,2,"#e1f5f6");}}}
 }
 function pixelPerson(x,y,color,face=1,walk=0,scale=1){
