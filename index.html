@@ -378,7 +378,7 @@ button:focus-visible{outline:3px solid #f5d98e;outline-offset:3px}
 (()=>{
 "use strict";
 const canvas=document.querySelector("#world"),ctx=canvas.getContext("2d"),wrap=document.querySelector("#canvas-wrap");
-const W=140,H=22,T=32,VIEW_W=30,VIEW_H=17;
+const W=170,H=22,T=32,VIEW_W=30,VIEW_H=17;
 const $=id=>document.getElementById(id);
 let wood=18,stone=6,food=12,gel=0,blueGel=0,copper=0,iron=0,gold=0,crystal=0,coins=0,potions=0,moonShards=0,nightEssence=0,glowcap=0,faeDust=0,moonBlade=false,moonArmor=false,equippedWeapon="best",armorEquipped=true,pickaxeEquipped=true,hp=100,day=1,worldTime=0,nightSpawnClock=0,selected="house",cameraX=0,last=0,saveClock=0,resourceClock=0,attackCooldown=0,damageCooldown=0,attackFlash=0,caveMode=false,pickaxeLevel=1,swordLevel=1,armorLevel=0,starBlade=false,isDead=false,paused=false,invulnerability=0,slimeKingSummoned=false,slimeKingDefeated=false,footstepClock=0,rainAudioCtx=null,rainAudioGain=null,rainSoundOn=false,rainSpawnClock=0;
 const ground=[],groundTiles={},trees=[],buildings=[],decorations=[],villagers=[],particles=[],seedlings=[],arrows=[],kingShots=[],mushrooms=[];const inventoryItems=["wood","stone","food","gel","blueGel","copper","iron","gold","crystal","coins","moonShards","nightEssence","glowcap","faeDust"];const chestStorage=Object.fromEntries(inventoryItems.map(k=>[k,0]));const harvestedMushrooms=[];let insideHome=false,homePlayer={x:480,y:390},homeFurniture=[],selectedFurniture="bed";
@@ -760,9 +760,12 @@ document.addEventListener("fullscreenchange",resize);
 $("loadout").addEventListener("click",()=>{if(paused||isDead)return;renderLoadout();$("loadout-screen").hidden=false;});$("close-loadout").addEventListener("click",()=>{$("loadout-screen").hidden=true;});$("loadout-screen").addEventListener("click",e=>{if(e.target===$("loadout-screen"))$("loadout-screen").hidden=true;});
 /* Enchanted Forest biome */
 const biomeStart=100,oldMakeWorld=makeWorld;
-makeWorld=function(){oldMakeWorld();for(let x=101;x<W-2;x+=2)if(!trees.some(t=>t.x===x))trees.push({x,y:ground[x],cut:false,autumn:rand(x+2217)>.72,enchanted:true});for(let x=biomeStart+1;x<W-2;x++)if(rand(x+4812)>.61)mushrooms.push({x,variant:Math.floor(rand(x+711)*3),harvested:false});};
+function syncEnchantedTrees(){for(let i=trees.length-1;i>=0;i--){const t=trees[i];if(t.x>=biomeStart&&(t.x<101||(t.x-101)%4!==0))trees.splice(i,1);}for(let x=101;x<W-2;x+=4)if(!trees.some(t=>t.x===x))trees.push({x,y:ground[x],cut:false,autumn:rand(x+2217)>.72,enchanted:true});}
+makeWorld=function(){oldMakeWorld();syncEnchantedTrees();for(let x=biomeStart+2;x<W-2;x+=3)if(rand(x+4812)>.72)mushrooms.push({x,variant:Math.floor(rand(x+711)*3),harvested:false});};
 const oldDrawSky=drawSky;
 drawSky=function(){oldDrawSky();const left=biomeStart*T-cameraX;if(left<960&&left+40>0){const g=ctx.createLinearGradient(Math.max(0,left),0,960,0);g.addColorStop(0,"rgba(112,184,151,0)");g.addColorStop(1,"rgba(62,119,112,.13)");ctx.fillStyle=g;ctx.fillRect(Math.max(0,left),0,960,420);}};
+const oldNightLighting=drawNightOverlay;
+drawNightOverlay=function(){oldNightLighting();const left=biomeStart*T-cameraX;if(left>960||left+(W-biomeStart)*T<0)return;const time=performance.now()/1000;const haze=ctx.createLinearGradient(Math.max(0,left),0,960,0);haze.addColorStop(0,"rgba(85,174,145,0)");haze.addColorStop(1,"rgba(66,145,128,.10)");ctx.fillStyle=haze;ctx.fillRect(Math.max(0,left),0,960,540);for(const m of mushrooms){if(m.harvested)continue;const x=m.x*T-cameraX+16;if(x< -80||x>1040)continue;const y=ground[m.x]*T-12;const pulse=.72+.28*Math.sin(time*1.7+m.x);const glow=ctx.createRadialGradient(x,y,2,x,y,76);glow.addColorStop(0,"rgba(157,244,195,"+(.18*pulse)+")");glow.addColorStop(.45,"rgba(111,207,180,"+(.09*pulse)+")");glow.addColorStop(1,"rgba(111,207,180,0)");ctx.fillStyle=glow;ctx.fillRect(x-78,y-78,156,156);}};
 const oldDrawGround=drawGround;
 drawGround=function(){oldDrawGround();for(let x=Math.max(biomeStart,Math.floor(cameraX/T));x<Math.min(W,Math.floor(cameraX/T)+VIEW_W+2);x++){if(groundTiles[x])continue;const px=x*T-cameraX,py=ground[x]*T;rect(px,py,T+1,7,"#315f50");rect(px,py+3,T+1,5,"#477e60");rect(px,py+8,T+1,5,"#6a9a69");rect(px,py+16,T+1,540-py-16,"#493f49");if(rand(x+6001)>.48){rect(px+4,py+18,8,3,"#65505a");rect(px+19,py+34,7,3,"#574653");}if(rand(x+6021)>.72)rect(px+((x*7)%23),py-2,5,3,"#9bcf83");}};
 const oldDrawTree=drawTree;
@@ -782,11 +785,14 @@ drawBuilding=function(b){oldBuildingDraw(b);if(b.type!=="faeCottage")return;cons
 const oldBuild=buildAt;
 buildAt=function(x){if(selected!=="faeCottage"){oldBuild(x);return;}if(wood<14||stone<8||faeDust<4){say("The Enchanted Cottage needs 14 wood, 8 stone, and 4 Fae Dust.");return;}if(buildings.some(b=>b.x===x)){say("There is already a building there. Try another spot.");return;}if(trees.some(t=>t.x===x&&!t.cut)){say("Clear the tree first! Stand next to it and click it.");return;}if(x<1||x>W-2){say("Choose a spot a little farther from the edge.");return;}wood-=14;stone-=8;faeDust-=4;buildings.push({x,type:"faeCottage"});updateHUD();save();say("Your Enchanted Cottage is built! Its windows glow softly after sunset.");};
 function selectFaeCottage(btn){selected="faeCottage";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b===btn));$("tool-label").textContent="TOOL: ENCHANTED COTTAGE";say("Enchanted Cottage selected. Build it with 14 wood, 8 stone, and 4 Fae Dust.");}
-let insideEnchantedForest=false;
+let insideEnchantedForest=false,forestEntryTimer=0;
 const oldClockHUD=updateClockHUD;
 updateClockHUD=function(){oldClockHUD();if(!caveMode&&player.x/T>=biomeStart)$("day").textContent+=" · ENCHANTED FOREST";};
 const oldUpdate=update;
-update=function(dt){oldUpdate(dt);const entered=!caveMode&&player.x/T>=biomeStart;if(entered!==insideEnchantedForest){insideEnchantedForest=entered;say(entered?"You discovered the Enchanted Forest! Gather glowing mushrooms and watch for Mosslings.":"You returned to the Greenwilds meadow.");updateClockHUD();}};
+update=function(dt){const wasPaused=paused;if(forestEntryTimer>0)paused=true;oldUpdate(dt);paused=wasPaused;if(forestEntryTimer>0)forestEntryTimer=Math.max(0,forestEntryTimer-dt);const entered=!caveMode&&player.x/T>=biomeStart;if(entered!==insideEnchantedForest){insideEnchantedForest=entered;if(entered)forestEntryTimer=2.6;say(entered?"You discovered the Enchanted Forest! Gather glowing mushrooms and watch for Mosslings.":"You returned to the Greenwilds meadow.");updateClockHUD();}};
+function drawForestEntry(){if(forestEntryTimer<=0)return;const fadeIn=Math.min(1,(2.6-forestEntryTimer)/.38),fadeOut=Math.min(1,forestEntryTimer/.72),alpha=Math.max(0,Math.min(fadeIn,fadeOut));if(alpha<=0)return;const time=performance.now()/1000;ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="rgba(8,22,25,.38)";ctx.fillRect(0,0,960,540);const glow=ctx.createRadialGradient(480,270,18,480,270,235);glow.addColorStop(0,"rgba(151,244,194,.32)");glow.addColorStop(1,"rgba(87,183,157,0)");ctx.fillStyle=glow;ctx.fillRect(245,35,470,470);ctx.strokeStyle="#b9f1cf";ctx.lineWidth=5;ctx.shadowColor="#91f0c0";ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(480,270,74+Math.sin(time*3)*4,116+Math.sin(time*2)*5,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="rgba(224,255,226,.65)";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(480,270,92+Math.sin(time*2.2)*7,132+Math.sin(time*1.7)*6,0,0,Math.PI*2);ctx.stroke();for(let i=0;i<18;i++){const a=time*.7+i*Math.PI*2/18,r=88+(i%3)*18,x=480+Math.cos(a)*r,y=270+Math.sin(a)*r*1.35;ctx.globalAlpha=alpha*(.45+.45*Math.sin(time*3+i));rect(x,y,4,4,i%2?"#e1ffd0":"#a9f5db");}ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.font="900 25px system-ui";ctx.fillStyle="#f0ffdf";ctx.shadowColor="#68cfa4";ctx.shadowBlur=12;ctx.fillText("THE ENCHANTED FOREST",480,438);ctx.shadowBlur=0;ctx.font="600 12px system-ui";ctx.fillStyle="#d7f4df";ctx.fillText("A quieter world, filled with hidden light",480,461);ctx.restore();}
+const oldRender=render;
+render=function(){oldRender();drawForestEntry();};
 
 
 costs.faeCottage={wood:14,stone:8,faeDust:4};
@@ -795,7 +801,7 @@ slimeKinds.push({type:"mossling",hp:8,color:"#75b77b",loot:{}});
 [104,113,123,134].forEach((tile,i)=>{const m=makeSlime(tile,80+i,"surface",slimeKinds.length-1);m.type="mossling";m.color="#75b77b";slimes.push(m);});
 const cottageGrid=document.querySelector('.menu-group .tool-grid');
 if(cottageGrid){const btn=document.createElement('button');btn.className='tool';btn.dataset.tool='faeCottage';btn.innerHTML='<span class="emoji">🏡</span><span><strong>Enchanted Cottage</strong><small>14 wood · 8 stone · 4 Fae Dust</small></span>';btn.addEventListener('click',()=>selectFaeCottage(btn));cottageGrid.appendChild(btn);}
-makeCave();player.y=ground[8]*T-player.h;load();for(let x=101;x<W-2;x+=2)if(!trees.some(t=>t.x===x))trees.push({x,y:ground[x],cut:false,autumn:rand(x+2217)>.72,enchanted:true});for(const m of mushrooms)if(harvestedMushrooms.includes(m.x))m.harvested=true;updateHUD();renderLoadout();requestAnimationFrame(loop);
+makeCave();player.y=ground[8]*T-player.h;load();syncEnchantedTrees();for(const m of mushrooms)if(harvestedMushrooms.includes(m.x))m.harvested=true;updateHUD();renderLoadout();requestAnimationFrame(loop);
 })();
 </script>
 </body>
