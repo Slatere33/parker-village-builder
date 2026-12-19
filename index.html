@@ -291,33 +291,75 @@ button:focus-visible{outline:3px solid #f5d98e;outline-offset:3px}
 .resource.pulse{animation:resource-pulse .42s ease-out}
 @keyframes resource-pulse{0%{transform:scale(1);border-color:#627d65;box-shadow:inset 0 1px #ffffff16,0 2px 0 #17231d}45%{transform:scale(1.09);border-color:#ffe39a;box-shadow:0 0 18px #f4d47a88,inset 0 1px #ffffff30}100%{transform:scale(1);border-color:#627d65}}
 @media(prefers-reduced-motion:reduce){.resource.pulse{animation:none;border-color:#ffe39a;box-shadow:0 0 0 2px #ffe39a55}}
+
+/* --- Cleaner village controls and resource header --- */
+.top{grid-template-columns:minmax(170px,205px) minmax(0,1fr);align-items:center;padding:9px 12px;gap:10px}
+.brand h1{font-size:clamp(18px,2vw,24px)}
+.resources{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.resource{padding:6px 7px;font-size:10px;min-height:30px}
+.resource b{font-size:11px}
+.extra-resources{grid-column:1/-1;min-width:0}
+.extra-resources>summary,.menu-group>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;user-select:none;color:#e8e4c8;font-size:11px;font-weight:900;letter-spacing:.035em;padding:7px 9px;border:1px solid #526d58;border-radius:8px;background:linear-gradient(120deg,#263d32,#1a2b25)}
+.extra-resources>summary::-webkit-details-marker,.menu-group>summary::-webkit-details-marker{display:none}
+.extra-resources>summary span{color:#e8cf8b;font-size:14px}
+.extra-resources[open]>summary span{transform:rotate(45deg)}
+.extra-resource-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:6px}
+.sidebar{gap:8px}
+.section-intro{padding-bottom:7px}
+.section-title{font-size:13px}
+.sub{font-size:10px}
+.build-menu{display:grid;gap:7px;min-width:0}
+.menu-group{min-width:0;padding:5px;border:1px solid #405c49;border-radius:10px;background:linear-gradient(145deg,#1d3029,#172520)}
+.menu-group>summary{border:0;background:transparent;padding:6px 7px;font-size:11px}
+.menu-group>summary small{color:#aebfa8;font-size:9px;font-weight:700}
+.menu-group[open]>summary{color:#f2e5bd}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px 2px 2px}
+.tool{min-height:52px;padding:6px;gap:6px;border-radius:8px}
+.tool .emoji{font-size:19px}
+.tool strong{font-size:10px}
+.tool small{font-size:9px;line-height:1.25}
+@media(max-width:1120px){.top{grid-template-columns:minmax(145px,175px) minmax(0,1fr)}.extra-resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.top{grid-template-columns:minmax(130px,155px) minmax(0,1fr)}.resources{grid-template-columns:repeat(4,minmax(0,1fr))}.extra-resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.top{align-items:stretch;gap:7px}.resources{grid-template-columns:repeat(4,minmax(0,1fr))}.extra-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{display:flex;max-height:205px}.sidebar .build-menu{display:grid;grid-template-columns:1fr;grid-column:auto}.sidebar .section-intro{display:block}.sidebar .job-wrap{display:none}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <main class="game">
 <header class="top">
  <div class="brand"><div class="eyebrow">A LITTLE WORLD TO GROW</div><h1>VILLAGE BUILDER</h1><p>Explore the wilds. Build a home. Make a village.</p></div>
- <div class="resources" aria-label="Village resources" tabindex="0">
-  <div class="resource">🪵 Wood <b id="wood">18</b></div><div class="resource">🪨 Stone <b id="stone">6</b></div><div class="resource">🍎 Food <b id="food">12</b></div><div class="resource">🧑 Villagers <b id="people">0</b></div><div class="resource">🟢 Gel <b id="gel">0</b></div><div class="resource">🔵 Blue gel <b id="blue-gel">0</b></div><div class="resource">🟠 Copper <b id="copper">0</b></div><div class="resource">⚙️ Iron <b id="iron">0</b></div><div class="resource">🟡 Gold <b id="gold">0</b></div><div class="resource">💎 Crystals <b id="crystal">0</b></div><div class="resource">🪙 Coins <b id="coins">0</b></div><div class="resource">🌙 Moon shards <b id="moon-shards">0</b></div><div class="resource">✨ Night essence <b id="night-essence">0</b></div>
+ <div class="resources" aria-label="Village resources">
+  <div class="resource">🪵 Wood <b id="wood">18</b></div><div class="resource">🪨 Stone <b id="stone">6</b></div><div class="resource">🍎 Food <b id="food">12</b></div><div class="resource">🧑 Villagers <b id="people">0</b></div>
+  <details class="extra-resources"><summary>More resources <span>＋</span></summary><div class="extra-resource-grid">
+   <div class="resource">🟢 Gel <b id="gel">0</b></div><div class="resource">🔵 Blue gel <b id="blue-gel">0</b></div><div class="resource">🟠 Copper <b id="copper">0</b></div><div class="resource">⚙️ Iron <b id="iron">0</b></div><div class="resource">🟡 Gold <b id="gold">0</b></div><div class="resource">💎 Crystals <b id="crystal">0</b></div><div class="resource">🪙 Coins <b id="coins">0</b></div><div class="resource">🌙 Moon shards <b id="moon-shards">0</b></div><div class="resource">✨ Night essence <b id="night-essence">0</b></div>
+  </div></details>
  </div>
 </header>
 <div class="main">
 <aside class="sidebar">
  <div class="section-intro"><h2 class="section-title">Build your village</h2><p class="sub">Choose a tool, then click a clear spot beside the ground to build.</p></div>
- <div class="tools">
-  <button class="tool active" data-tool="house"><span class="emoji">🏠</span><span><strong>House</strong><small>5 wood</small></span></button>
-  <button class="tool" data-tool="playerHouse"><span class="emoji">🏡</span><span><strong>Player Home</strong><small>8 wood · 5 stone · one only</small></span></button>
-  <button class="tool" data-tool="farm"><span class="emoji">🌱</span><span><strong>Farm</strong><small>5 wood</small></span></button>
-  <button class="tool" data-tool="camp"><span class="emoji">🪓</span><span><strong>Lumber hut</strong><small>6 wood</small></span></button>
-  <button class="tool" data-tool="tower"><span class="emoji">🪨</span><span><strong>Watchtower</strong><small>5 wood, 3 stone</small></span></button><button class="tool" data-tool="moonforge"><span class="emoji">🌙</span><span><strong>Moonforge</strong><small>12 wood, 8 stone, 3 iron</small></span></button><button class="tool" data-tool="demolish"><span class="emoji">🪓</span><span><strong>Demolish</strong><small>Remove a building · 50% resource refund</small></span></button>
-  <button class="tool" data-tool="stonePath"><span class="emoji">🪨</span><span><strong>Stone path</strong><small>1 stone per tile</small></span></button>
-  <button class="tool" data-tool="concretePath"><span class="emoji">▦</span><span><strong>Concrete</strong><small>2 stone + 1 iron per tile</small></span></button>
-  <button class="tool" data-tool="clearPath"><span class="emoji">🧹</span><span><strong>Clear path</strong><small>Remove a placed ground tile</small></span></button>
-  <button class="tool" data-tool="fence"><span class="emoji">🪵</span><span><strong>Wood fence</strong><small>1 wood per section</small></span></button>
-  <button class="tool" data-tool="gate"><span class="emoji">🚪</span><span><strong>Wood gate</strong><small>2 wood</small></span></button>
-  <button class="tool" data-tool="stoneWall"><span class="emoji">🧱</span><span><strong>Stone wall</strong><small>2 stone per section</small></span></button>
-  <button class="tool" data-tool="flowerBox"><span class="emoji">🌼</span><span><strong>Flower box</strong><small>1 wood + 1 food</small></span></button>
-  <button class="tool" data-tool="streetLamp"><span class="emoji">🏮</span><span><strong>Street lamp</strong><small>2 wood · 1 stone · 1 iron</small></span></button>
+ <div class="build-menu">
+  <details class="menu-group" open><summary><span>🏘️ Buildings</span><small>6 options</small></summary><div class="tool-grid">
+   <button class="tool active" data-tool="house"><span class="emoji">🏠</span><span><strong>House</strong><small>5 wood</small></span></button>
+   <button class="tool" data-tool="playerHouse"><span class="emoji">🏡</span><span><strong>Player Home</strong><small>8 wood · 5 stone · one only</small></span></button>
+   <button class="tool" data-tool="farm"><span class="emoji">🌱</span><span><strong>Farm</strong><small>5 wood</small></span></button>
+   <button class="tool" data-tool="camp"><span class="emoji">🪓</span><span><strong>Lumber hut</strong><small>6 wood</small></span></button>
+   <button class="tool" data-tool="tower"><span class="emoji">🪨</span><span><strong>Watchtower</strong><small>5 wood, 3 stone</small></span></button>
+   <button class="tool" data-tool="moonforge"><span class="emoji">🌙</span><span><strong>Moonforge</strong><small>12 wood, 8 stone, 3 iron</small></span></button>
+  </div></details>
+  <details class="menu-group"><summary><span>🛤️ Paths &amp; removal</span><small>4 options</small></summary><div class="tool-grid">
+   <button class="tool" data-tool="demolish"><span class="emoji">🪓</span><span><strong>Demolish</strong><small>Remove a building · 50% refund</small></span></button>
+   <button class="tool" data-tool="stonePath"><span class="emoji">🪨</span><span><strong>Stone path</strong><small>1 stone per tile</small></span></button>
+   <button class="tool" data-tool="concretePath"><span class="emoji">▦</span><span><strong>Concrete</strong><small>2 stone + 1 iron per tile</small></span></button>
+   <button class="tool" data-tool="clearPath"><span class="emoji">🧹</span><span><strong>Clear path</strong><small>Remove a ground tile</small></span></button>
+  </div></details>
+  <details class="menu-group"><summary><span>🌷 Decorations</span><small>5 options</small></summary><div class="tool-grid">
+   <button class="tool" data-tool="fence"><span class="emoji">🪵</span><span><strong>Wood fence</strong><small>1 wood per section</small></span></button>
+   <button class="tool" data-tool="gate"><span class="emoji">🚪</span><span><strong>Wood gate</strong><small>2 wood</small></span></button>
+   <button class="tool" data-tool="stoneWall"><span class="emoji">🧱</span><span><strong>Stone wall</strong><small>2 stone per section</small></span></button>
+   <button class="tool" data-tool="flowerBox"><span class="emoji">🌼</span><span><strong>Flower box</strong><small>1 wood + 1 food</small></span></button>
+   <button class="tool" data-tool="streetLamp"><span class="emoji">🏮</span><span><strong>Street lamp</strong><small>2 wood · 1 stone · 1 iron</small></span></button>
+  </div></details>
  </div>
  <div class="combat-box"><div class="combat-row"><span class="combat-title">ADVENTURE</span><span class="combat-copy">Slimes are nearby!</span></div><div class="combat-row"><span class="combat-copy">HEALTH</span><div class="health-track"><div class="health-fill" id="health-fill"></div></div><b id="health-text" style="font-size:11px">100 / 100</b></div><button class="attack-btn" id="attack">⚔ Swing sword <span style="font-size:10px;opacity:.8">(J)</span></button><button class="craft-btn" id="use-potion">🧪 Use healing potion (N) · <span id="potion-count">0</span></button><div class="combat-copy">Armor pieces reduce monster damage. Find up to three!</div><div class="combat-copy">Face an enemy and get close to hit it. Different slimes drop different loot.</div></div><div class="craft-box"><div class="combat-title">WORKBENCH</div><div class="craft-copy" id="gear-status">Wooden pickaxe · Basic sword</div><button class="craft-btn" id="craft-pick">⛏ Upgrade pickaxe (12 stone + 6 gel)</button><button class="craft-btn" id="craft-sword">⚔ Upgrade sword (8 iron + 5 blue gel)</button></div><div class="craft-box"><div class="combat-title">MOONFORGE</div><div class="craft-copy" id="moonforge-status">Build a Moonforge, then stand beside it to craft rare night gear.</div><button class="craft-btn" id="craft-moonblade">🌙 Moonblade · 8 Moon Shards + 3 Night Essence</button><button class="craft-btn" id="craft-moonplate">🛡 Moonplate · 6 Moon Shards + 2 Night Essence</button></div>
  <button class="action" id="chop">🪓 Chop a tree nearby (+2 wood)</button>
